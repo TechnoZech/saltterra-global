@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 56" width="960" height="224">
+  <title>SaltTerra Global</title>
+  <g transform="translate(2 4)">
+    <path d="M24 3 42.2 13.5 24 24 5.8 13.5Z" fill="#B89B63"/>
+    <path d="M5.8 13.5 24 24v21L5.8 34.5Z" fill="#102C46"/>
+    <path d="M24 24 42.2 13.5v21L24 45Z" fill="#174A70"/>
+    <g stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="1.3" fill="none">
+      <path d="M24 31 42.2 20.5"/>
+      <path d="M24 38 42.2 27.5"/>
+    </g>
+  </g>
+  <text x="58" y="29" font-family="Manrope, 'Plus Jakarta Sans', Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="1.4" fill="#102C46">SALTTERRA</text>
+  <text x="59" y="45" font-family="Manrope, 'Plus Jakarta Sans', Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="4.8" fill="#9E8250">GLOBAL</text>
+</svg>
