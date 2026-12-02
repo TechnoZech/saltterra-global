@@ -28,6 +28,24 @@ export const POST = handle(async (req) => {
     return ok(stored, { status: 201 });
   } catch (err) {
     if (err instanceof UploadValidationError) throw new ApiError(422, err.message);
+    const message = err instanceof Error ? err.message : "";
+    if (/cloudinary/i.test(message)) {
+      logger.error("Cloudinary upload misconfigured or rejected", { err, kind, adminId: session.id });
+      throw new ApiError(
+        503,
+        message.includes("missing")
+          ? "File storage is not configured. Set STORAGE_PROVIDER=cloudinary and CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET on Vercel."
+          : `Upload provider error: ${message.replace(/^Cloudinary upload failed:\s*/i, "")}`,
+      );
+    }
+    if (/ENOENT|EROFS|EACCES|read-only|local upload/i.test(message)) {
+      logger.error("Local storage upload failed on serverless host", { err, kind, adminId: session.id });
+      throw new ApiError(
+        503,
+        "Local file storage cannot be used on Vercel. Set STORAGE_PROVIDER=cloudinary and your Cloudinary credentials.",
+      );
+    }
+    logger.error("Upload failed", { err, kind, adminId: session.id });
     throw err;
   }
 });

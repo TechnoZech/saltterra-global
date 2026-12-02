@@ -14,6 +14,11 @@ export function getStorage(): StorageProvider {
       return cloudinaryStorageProvider;
     case "local":
     default:
+      if (env.isProduction) {
+        logger.warn(
+          "STORAGE_PROVIDER is local in production. Uploads will fail or be lost on Vercel — set STORAGE_PROVIDER=cloudinary.",
+        );
+      }
       return localStorageProvider;
   }
 }

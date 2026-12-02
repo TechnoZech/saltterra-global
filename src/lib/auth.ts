@@ -46,7 +46,17 @@ export async function ensureInitialAdmin() {
 export type LoginResult = { ok: true; token: string; admin: AdminSession } | { ok: false; error: string; status: number };
 
 export async function authenticate(emailInput: string, password: string): Promise<LoginResult> {
-  await ensureInitialAdmin();
+  try {
+    await ensureInitialAdmin();
+  } catch (err) {
+    logger.error("Admin login could not reach the database", { err });
+    return {
+      ok: false,
+      status: 503,
+      error:
+        "Cannot reach the database. On MongoDB Atlas, allow network access from anywhere (0.0.0.0/0) for Vercel, and confirm MONGODB_URI is set correctly.",
+    };
+  }
   const email = emailInput.trim().toLowerCase();
   const admin = await Admin.findOne({ email }).select("+passwordHash");
 
@@ -77,8 +87,17 @@ export async function authenticate(emailInput: string, password: string): Promis
   await admin.save();
 
   const session: AdminSession = { id: admin._id.toString(), email: admin.email, name: admin.name };
-  const token = await signSession({ sub: session.id, email: session.email, name: session.name, sv: admin.sessionVersion ?? 1 });
-  return { ok: true, token, admin: session };
+  try {
+    const token = await signSession({ sub: session.id, email: session.email, name: session.name, sv: admin.sessionVersion ?? 1 });
+    return { ok: true, token, admin: session };
+  } catch (err) {
+    logger.error("Failed to sign admin session", { err });
+    return {
+      ok: false,
+      status: 500,
+      error: "Server auth is misconfigured. Ensure AUTH_SECRET is set on Vercel and is at least 32 characters.",
+    };
+  }
 }
 
 export async function setSessionCookie(token: string) {
